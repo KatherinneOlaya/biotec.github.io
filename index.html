@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PEM Control Pro - Sistema de Monitoreo de Electrolizadores</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 min-h-screen text-white">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+                        PEM Control Pro
+                    </h1>
+                    <p class="text-gray-400">Sistema Inteligente de Protección de Membranas</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-sm text-gray-400">Estado del Sistema</div>
+                    <div id="systemStatus" class="text-2xl font-bold text-green-400">● ACTIVO</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Indicadores de Salud -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-gray-300">Salud de Membrana</span>
+                    <span class="text-2xl">🛡️</span>
+                </div>
+                <div id="membraneHealth" class="text-3xl font-bold text-green-400">95%</div>
+                <div class="mt-2 bg-gray-700 rounded-full h-2">
+                    <div id="membraneHealthBar" class="bg-green-400 h-2 rounded-full transition-all" style="width: 95%"></div>
+                </div>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-gray-300">Voltaje Actual</span>
+                    <span class="text-2xl">⚡</span>
+                </div>
+                <div id="currentVoltage" class="text-3xl font-bold text-blue-400">1.85V</div>
+                <div class="text-sm text-gray-400 mt-1">Rango óptimo: 1.8-2.0V</div>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-gray-300">Eficiencia</span>
+                    <span class="text-2xl">📊</span>
+                </div>
+                <div id="efficiency" class="text-3xl font-bold text-cyan-400">87%</div>
+                <div class="text-sm text-gray-400 mt-1">Producción H₂</div>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-gray-300">Intervenciones</span>
+                    <span class="text-2xl">🔧</span>
+                </div>
+                <div id="interventions" class="text-3xl font-bold text-yellow-400">47</div>
+                <div class="text-sm text-gray-400 mt-1">Ramping aplicado</div>
+            </div>
+        </div>
+
+        <!-- Gráfico de Voltaje -->
+        <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20 mb-8">
+            <h2 class="text-xl font-bold mb-4 flex items-center">
+                <span class="mr-2">📈</span>
+                Monitoreo de Voltaje en Tiempo Real
+            </h2>
+            <canvas id="voltageChart" class="w-full" height="100"></canvas>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Predicción de Caídas -->
+            <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="mr-2">🔮</span>
+                    Predicción de Caídas de Voltaje
+                </h2>
+                <div class="space-y-4">
+                    <div id="predictionsContainer">
+                        <!-- Las predicciones se generarán dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recomendaciones -->
+            <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="mr-2">💡</span>
+                    Recomendaciones del Sistema
+                </h2>
+                <div id="recommendationsContainer" class="space-y-3">
+                    <!-- Las recomendaciones se generarán dinámicamente -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Historial de Intervenciones -->
+        <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20 mb-8">
+            <h2 class="text-xl font-bold mb-4 flex items-center">
+                <span class="mr-2">📋</span>
+                Historial de Intervenciones de Ramping
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b border-white/20">
+                            <th class="text-left py-3 px-4">Fecha/Hora</th>
+                            <th class="text-left py-3 px-4">Tipo</th>
+                            <th class="text-left py-3 px-4">Voltaje Detectado</th>
+                            <th class="text-left py-3 px-4">Acción</th>
+                            <th class="text-left py-3 px-4">Daño Evitado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="interventionsTable">
+                        <!-- El historial se generará dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Panel de Control -->
+        <div class="bg-white/10 backdrop-blur-lg rounded-xl p-6 border border-white/20">
+            <h2 class="text-xl font-bold mb-4 flex items-center">
+                <span class="mr-2">⚙️</span>
+                Panel de Control
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button id="resetBtn" class="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold transition-all">
+                    🔄 Reiniciar Contadores
+                </button>
+                <button id="calibrateBtn" class="bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-lg font-semibold transition-all">
+                    🎯 Calibrar Sistema
+                </button>
+                <button id="reportBtn" class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-semibold transition-all">
+                    📄 Generar Reporte
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de simulación
+        let voltage = 1.85;
+        let membraneHealth = 95;
+        let efficiency = 87;
+        let interventionCount = 47;
+        let voltageData = [];
+        let timeLabels = [];
+        let chart;
+
+        // Inicializar datos
+        for (let i = 0; i < 20; i++) {
+            voltageData.push(1.8 + Math.random() * 0.3);
+            timeLabels.push('');
+        }
+
+        // Crear gráfico
+        const ctx = document.getElementById('voltageChart').getContext('2d');
+        chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: [{
+                    label: 'Voltaje (V)',
+                    data: voltageData,
+                    borderColor: 'rgb(59, 130, 246)',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                },
+                {
+                    label: 'Umbral Crítico',
+                    data: Array(20).fill(1.6),
+                    borderColor: 'rgb(239, 68, 68)',
+                    borderDash: [5, 5],
+                    pointRadius: 0,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: 'white'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 1.4,
+                        max: 2.2,
+                        ticks: { color: 'white' },
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                    },
+                    x: {
+                        ticks: { color: 'white' },
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                    }
+                }
+            }
+        });
+
+        // Predicciones
+        const predictions = [
+            { time: '14:23:45', probability: 85, severity: 'Alta', action: 'Ramping preventivo activado' },
+            { time: '15:45:12', probability: 42, severity: 'Media', action: 'Monitoreo intensivo' },
+            { time: '17:30:00', probability: 18, severity: 'Baja', action: 'Vigilancia normal' }
+        ];
+
+        function updatePredictions() {
+            const container = document.getElementById('predictionsContainer');
+            container.innerHTML = predictions.map(pred => {
+                const color = pred.severity === 'Alta' ? 'red' : pred.severity === 'Media' ? 'yellow' : 'green';
+                return `
+                    <div class="bg-black/30 p-4 rounded-lg border-l-4 border-${color}-500">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="font-semibold">${pred.time}</span>
+                            <span class="bg-${color}-500/20 text-${color}-400 px-3 py-1 rounded-full text-sm">
+                                ${pred.probability}% probabilidad
+                            </span>
+                        </div>
+                        <div class="text-sm text-gray-300">Severidad: ${pred.severity}</div>
+                        <div class="text-sm text-gray-400 mt-1">→ ${pred.action}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Recomendaciones
+        const recommendations = [
+            { icon: '🔍', title: 'Inspección Programada', desc: 'Revisar membranas en las próximas 48 horas', priority: 'high' },
+            { icon: '💧', title: 'Calidad del Agua', desc: 'Niveles de pureza óptimos - Continuar', priority: 'low' },
+            { icon: '🌡️', title: 'Control de Temperatura', desc: 'Temperatura estable en rango normal', priority: 'low' },
+            { icon: '⚠️', title: 'Mantenimiento Preventivo', desc: 'Próxima revisión en 7 días', priority: 'medium' }
+        ];
+
+        function updateRecommendations() {
+            const container = document.getElementById('recommendationsContainer');
+            container.innerHTML = recommendations.map(rec => {
+                const borderColor = rec.priority === 'high' ? 'red' : rec.priority === 'medium' ? 'yellow' : 'green';
+                return `
+                    <div class="bg-black/30 p-4 rounded-lg border-l-4 border-${borderColor}-500">
+                        <div class="flex items-start">
+                            <span class="text-2xl mr-3">${rec.icon}</span>
+                            <div>
+                                <div class="font-semibold mb-1">${rec.title}</div>
+                                <div class="text-sm text-gray-400">${rec.desc}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Historial de intervenciones
+        const interventions = [
+            { date: '2024-01-15 14:23:45', type: 'Caída Súbita', voltage: '1.42V', action: 'Ramping gradual 30s', damage: '12%' },
+            { date: '2024-01-15 12:10:22', type: 'Fluctuación', voltage: '1.55V', action: 'Estabilización', damage: '5%' },
+            { date: '2024-01-15 09:45:33', type: 'Caída Súbita', voltage: '1.38V', action: 'Ramping gradual 45s', damage: '18%' },
+            { date: '2024-01-14 18:30:12', type: 'Fluctuación', voltage: '1.62V', action: 'Ajuste fino', damage: '3%' },
+            { date: '2024-01-14 15:22:09', type: 'Caída Programada', voltage: '1.50V', action: 'Ramping controlado', damage: '8%' }
+        ];
+
+        function updateInterventionsTable() {
+            const tbody = document.getElementById('interventionsTable');
+            tbody.innerHTML = interventions.map((int, index) => `
+                <tr class="border-b border-white/10 hover:bg-white/5 transition-colors">
+                    <td class="py-3 px-4">${int.date}</td>
+                    <td class="py-3 px-4">
+                        <span class="bg-blue-500/20 text-blue-400 px-2 py-1 rounded text-sm">
+                            ${int.type}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 font-mono">${int.voltage}</td>
+                    <td class="py-3 px-4">${int.action}</td>
+                    <td class="py-3 px-4">
+                        <span class="text-green-400 font-semibold">${int.damage}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Actualizar datos en tiempo real
+        function updateRealTimeData() {
+            // Simular variación de voltaje
+            const variation = (Math.random() - 0.5) * 0.15;
+            voltage = Math.max(1.4, Math.min(2.1, voltage + variation));
+            
+            // Detectar caída crítica y aplicar ramping
+            if (voltage < 1.6 && Math.random() > 0.7) {
+                interventionCount++;
+                voltage = Math.min(voltage + 0.2, 1.85); // Aplicar ramping
+                document.getElementById('interventions').textContent = interventionCount;
+                
+                // Agregar nueva intervención al historial
+                const now = new Date();
+                const dateStr = now.toISOString().slice(0, 10) + ' ' + now.toTimeString().slice(0, 8);
+                interventions.unshift({
+                    date: dateStr,
+                    type: 'Caída Súbita',
+                    voltage: voltage.toFixed(2) + 'V',
+                    action: 'Ramping automático',
+                    damage: Math.floor(Math.random() * 15 + 5) + '%'
+                });
+                interventions.pop();
+                updateInterventionsTable();
+            }
+
+            // Actualizar salud de membrana
+            membraneHealth = Math.max(70, Math.min(100, membraneHealth + (Math.random() - 0.48) * 0.5));
+            
+            // Actualizar eficiencia
+            efficiency = Math.max(75, Math.min(95, efficiency + (Math.random() - 0.5) * 2));
+
+            // Actualizar UI
+            document.getElementById('currentVoltage').textContent = voltage.toFixed(2) + 'V';
+            document.getElementById('membraneHealth').textContent = Math.round(membraneHealth) + '%';
+            document.getElementById('membraneHealthBar').style.width = membraneHealth + '%';
+            document.getElementById('efficiency').textContent = Math.round(efficiency) + '%';
+
+            // Cambiar color según salud
+            const healthEl = document.getElementById('membraneHealth');
+            const healthBar = document.getElementById('membraneHealthBar');
+            if (membraneHealth > 85) {
+                healthEl.className = 'text-3xl font-bold text-green-400';
+                healthBar.className = 'bg-green-400 h-2 rounded-full transition-all';
+            } else if (membraneHealth > 70) {
+                healthEl.className = 'text-3xl font-bold text-yellow-400';
+                healthBar.className = 'bg-yellow-400 h-2 rounded-full transition-all';
+            } else {
+                healthEl.className = 'text-3xl font-bold text-red-400';
+                healthBar.className = 'bg-red-400 h-2 rounded-full transition-all';
+            }
+
+            // Actualizar gráfico
+            voltageData.shift();
+            voltageData.push(voltage);
+            chart.update();
+        }
+
+        // Botones de control
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            if (confirm('¿Desea reiniciar los contadores del sistema?')) {
+                interventionCount = 0;
+                document.getElementById('interventions').textContent = interventionCount;
+                alert('✓ Contadores reiniciados correctamente');
+            }
+        });
+
+        document.getElementById('calibrateBtn').addEventListener('click', () => {
+            alert('🎯 Iniciando calibración del sistema...\n\nEste proceso tomará aproximadamente 5 minutos.\nLas lecturas se estabilizarán automáticamente.');
+            voltage = 1.85;
+            membraneHealth = 95;
+            efficiency = 87;
+        });
+
+        document.getElementById('reportBtn').addEventListener('click', () => {
+            const report = `
+═══════════════════════════════════════
+   REPORTE DEL SISTEMA PEM CONTROL PRO
+═══════════════════════════════════════
+
+ESTADO ACTUAL DEL SISTEMA
+• Salud de Membrana: ${Math.round(membraneHealth)}%
+• Voltaje Actual: ${voltage.toFixed(2)}V
+• Eficiencia: ${Math.round(efficiency)}%
+• Intervenciones Totales: ${interventionCount}
+
+RESUMEN DE PROTECCIÓN
+Total de daños evitados mediante ramping: ${interventionCount}
+Daño estimado prevenido: ${(interventionCount * 8.5).toFixed(1)}%
+
+RECOMENDACIONES
+${recommendations.map(r => '• ' + r.title + ': ' + r.desc).join('\n')}
+
+═══════════════════════════════════════
+            `;
+            console.log(report);
+            alert('📄 Reporte generado correctamente\n\nEl reporte ha sido enviado a la consola del navegador (F12)');
+        });
+
+        // Inicializar
+        updatePredictions();
+        updateRecommendations();
+        updateInterventionsTable();
+
+        // Actualizar cada 2 segundos
+        setInterval(updateRealTimeData, 2000);
+    </script>
+</body>
+</html>
